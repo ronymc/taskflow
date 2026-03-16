@@ -1,0 +1,107 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div>
+        <h1 class="dashboard-title">Welcome back, {{ user()?.name || 'User' }}!</h1>
+        <p class="dashboard-subtitle">Manage your projects and tasks</p>
+      </div>
+      <div class="header-actions">
+        <p-button
+          label="Create Project"
+          icon="pi pi-plus"
+          (onClick)="createProject()"
+          class="create-btn"
+        ></p-button>
+        <p-button
+          label="Logout"
+          icon="pi pi-sign-out"
+          (onClick)="logout()"
+          severity="secondary"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <p-card class="stat-card">
+      <ng-template pTemplate="header">
+        <div class="stat-header">
+          <i class="pi pi-folder stat-icon"></i>
+          <span class="stat-label">Total Projects</span>
+        </div>
+      </ng-template>
+      <div class="stat-value">{{ totalProjects() }}</div>
+    </p-card>
+
+    <p-card class="stat-card">
+      <ng-template pTemplate="header">
+        <div class="stat-header">
+          <i class="pi pi-check-circle stat-icon"></i>
+          <span class="stat-label">Active Projects</span>
+        </div>
+      </ng-template>
+      <div class="stat-value">{{ activeProjects() }}</div>
+    </p-card>
+  </div>
+
+  <!-- Projects List -->
+  <div class="projects-section">
+    <h2 class="section-title">Your Projects</h2>
+
+    @if (projects().length === 0) {
+    <p-card class="empty-state">
+      <div class="empty-content">
+        <i class="pi pi-folder-open empty-icon"></i>
+        <h3>No projects yet</h3>
+        <p>Get started by creating your first project</p>
+        <p-button
+          label="Create Your First Project"
+          icon="pi pi-plus"
+          (onClick)="createProject()"
+        ></p-button>
+      </div>
+    </p-card>
+    } @else {
+    <div class="projects-grid">
+      @for (project of projects(); track project.id) {
+      <p-card
+        class="project-card"
+        (click)="openProject(project)"
+        [style.cursor]="'pointer'"
+      >
+        <ng-template pTemplate="header">
+          <div class="project-header">
+            <h3 class="project-name">{{ project.name }}</h3>
+            <p-tag
+              [value]="project.status"
+              [severity]="project.status === 'active' ? 'success' : 'secondary'"
+            ></p-tag>
+          </div>
+        </ng-template>
+
+        @if (project.description) {
+        <p class="project-description">{{ project.description }}</p>
+        }
+
+        <div class="project-meta">
+          <div class="meta-item">
+            <i class="pi pi-users"></i>
+            <span>{{ project.memberCount }} members</span>
+          </div>
+          <div class="meta-item">
+            <i class="pi pi-check-square"></i>
+            <span>{{ project.taskCount }} tasks</span>
+          </div>
+          <div class="meta-item">
+            <i class="pi pi-calendar"></i>
+            <span>{{ project.updatedAt | date:'short' }}</span>
+          </div>
+        </div>
+      </p-card>
+      }
+    </div>
+    }
+  </div>
+</div>

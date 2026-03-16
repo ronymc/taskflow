@@ -1,0 +1,111 @@
+<div class="board-container">
+  <!-- Header -->
+  <div class="board-header">
+    <div class="header-content">
+      <div class="header-left">
+        <p-button
+          icon="pi pi-arrow-left"
+          severity="secondary"
+          text
+          (onClick)="backToDashboard()"
+          class="back-btn"
+        ></p-button>
+        <div>
+          <h1 class="board-title">{{ projectName() }}</h1>
+          <p class="board-subtitle">{{ totalTasks() }} tasks</p>
+        </div>
+      </div>
+      <p-button
+        label="Create Task"
+        icon="pi pi-plus"
+        (onClick)="createTask()"
+        class="create-btn"
+      ></p-button>
+    </div>
+  </div>
+
+  <!-- Board Columns -->
+  <div class="board-content">
+    <div class="columns-container">
+      @for (column of columns(); track column.id) {
+      <div class="column" [style.border-top-color]="column.color">
+        <div class="column-header">
+          <h3 class="column-title">{{ column.title }}</h3>
+          <span class="task-count">{{ column.tasks.length }}</span>
+        </div>
+
+        <div
+          class="tasks-list"
+          pDroppable="tasks"
+          (onDrop)="onTaskDrop($event, column)"
+        >
+          @for (task of column.tasks; track task.id) {
+          <div
+            class="task-card-wrapper"
+            pDraggable="tasks"
+          >
+            <p-card
+              class="task-card"
+              (click)="openTask(task)"
+              [style.cursor]="'pointer'"
+            >
+              <div class="task-content">
+              <div class="task-header">
+                <h4 class="task-title">{{ task.title }}</h4>
+                <p-tag
+                  [value]="task.priority"
+                  [severity]="getPriorityColor(task.priority)"
+                ></p-tag>
+              </div>
+
+              @if (task.description) {
+              <p class="task-description">{{ task.description }}</p>
+              }
+
+              <div class="task-meta">
+                @if (task.assigneeName) {
+                <div class="assignee">
+                  <p-avatar
+                    [label]="task.assigneeName.charAt(0)"
+                    size="normal"
+                    styleClass="mr-2"
+                  ></p-avatar>
+                  <span class="assignee-name">{{ task.assigneeName }}</span>
+                </div>
+                }
+
+                @if (task.dueDate) {
+                <div class="due-date">
+                  <i class="pi pi-calendar"></i>
+                  <span>{{ task.dueDate | date:'MMM dd' }}</span>
+                </div>
+                }
+              </div>
+
+              @if (task.tags.length > 0) {
+              <div class="task-tags">
+                @for (tag of task.tags; track tag) {
+                <p-tag
+                  [value]="tag"
+                  severity="info"
+                ></p-tag>
+                }
+              </div>
+              }
+            </div>
+          </p-card>
+          </div>
+          }
+
+          @if (column.tasks.length === 0) {
+          <div class="empty-column">
+            <i class="pi pi-inbox empty-icon"></i>
+            <p>No tasks</p>
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>
